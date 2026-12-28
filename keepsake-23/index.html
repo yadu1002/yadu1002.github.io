@@ -8,7 +8,7 @@ if(!/^[A-Za-z0-9_-]{43}$/.test(code)){status.textContent='Open the full private 
 try{
 const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt'])
 async function unpack(name){
- const r=await fetch('./'+name,{credentials:'omit',referrerPolicy:'no-referrer'})
+ const r=await fetch('./'+name+(name==='album.dat'?'?v=sunset-cover-20261228':''),{cache:name==='album.dat'?'no-store':'default',credentials:'omit',referrerPolicy:'no-referrer'})
  if(!r.ok)throw Error()
  const b=new Uint8Array(await r.arrayBuffer())
  return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(name)},key,b.slice(12))
