@@ -1,0 +1,23 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow,noarchive"><meta name=referrer content=no-referrer><title>A little something for you</title>
+<style>body{margin:0;background:radial-gradient(ellipse at bottom,#372536,#100f17);color:#f8e5bc;display:grid;min-height:100svh;place-items:center;text-align:center;font:italic 25px Georgia}main{max-width:80vw}span{display:block;animation:p 1.5s infinite alternate;font-size:45px}@keyframes p{to{opacity:.3;transform:rotate(35deg)}}</style>
+<main><span>✦</span><p id=status>Opening your album…</p></main>
+<script>
+(async()=>{
+const status=document.querySelector('#status'),code=location.hash.slice(1)
+if(!/^[A-Za-z0-9_-]{43}$/.test(code)){status.textContent='Open the full private link you were sent.';return}
+try{
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+async function unpack(name){
+ const r=await fetch('./'+name,{credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!r.ok)throw Error()
+ const b=new Uint8Array(await r.arrayBuffer())
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(name)},key,b.slice(12))
+}
+const page=new TextDecoder().decode(await unpack('album.dat'))
+document.open()
+window.unseal=unpack
+document.write(page)
+document.close()
+}catch(error){status.textContent='Couldn’t open the album. Check the full link and your connection, then refresh.'}
+})()
+</script></html>
